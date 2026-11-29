@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Monthly Budget</title>
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#1d2b24;--soft:#5b6b62;--line:#cfdcd3;--green:#1f7a4d;--greenbg:#dff3e7;--red:#b3261e;--redbg:#fbe3e1;--btn:#1f7a4d;--btnink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201a;--card:#1d2d25;--ink:#eef5f0;--soft:#a5b8ac;--line:#35493e;--green:#6fd39b;--greenbg:#1c4631;--red:#ff9a92;--redbg:#4a2421;--btn:#6fd39b;--btnink:#10231a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14201a;--card:#1d2d25;--ink:#eef5f0;--soft:#a5b8ac;--line:#35493e;--green:#6fd39b;--greenbg:#1c4631;--red:#ff9a92;--redbg:#4a2421;--btn:#6fd39b;--btnink:#10231a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 Georgia,"Times New Roman",serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:30px;margin:8px 0 4px}
+p.hint{color:var(--soft);margin:0 0 20px;font-size:18px}
+section{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+h2{font-size:22px;margin:0 0 12px}
+label{display:block;font-weight:bold;margin-bottom:6px}
+.money{display:flex;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:0 12px}
+.money:focus-within{border-color:var(--green)}
+.money span{font-size:24px;color:var(--soft)}
+input[type=number],input[type=text]{font:inherit;color:inherit;background:transparent;border:0;outline:0;width:100%;padding:12px 0;font-size:24px}
+input[type=text]{font-size:20px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.row{display:grid;grid-template-columns:34px 1fr 150px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row input[type=checkbox]{width:30px;height:30px;accent-color:var(--green)}
+.row .name{font-weight:bold}
+.row.paid .name{text-decoration:line-through;color:var(--soft)}
+.tick{font-size:16px;color:var(--soft);margin:0 0 6px}
+.total{display:flex;justify-content:space-between;font-weight:bold;font-size:22px;padding-top:14px;border-top:3px solid var(--line);margin-top:6px}
+.big{border-radius:16px;padding:22px 18px;text-align:center;margin-bottom:18px}
+.big.ok{background:var(--greenbg);color:var(--green)}
+.big.bad{background:var(--redbg);color:var(--red)}
+.big .label{font-size:20px}
+.big .num{font-size:52px;font-weight:bold;line-height:1.15}
+.big .msg{font-size:19px;color:var(--ink)}
+.bar{height:22px;background:var(--bg);border:2px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 4px}
+.bar div{height:100%;background:var(--green);width:0}
+.bar.bad div{background:var(--red)}
+button{font:inherit;font-weight:bold;background:var(--btn);color:var(--btnink);border:0;border-radius:12px;padding:14px 18px;cursor:pointer;min-height:52px}
+.saved{color:var(--green);font-weight:bold;font-size:18px;margin:-8px 0 18px}
+.keep p{margin:0 0 12px;color:var(--soft);font-size:18px}
+.keep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.plain{background:transparent;color:var(--soft);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.add{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.x{background:transparent;color:var(--soft);font-size:16px;padding:6px;min-height:0;border:0;text-decoration:underline;grid-column:2/4;justify-self:start}
+</style>
+</head>
+<body>
+<main>
+<h1>My Monthly Budget</h1>
+<p class="hint">Three easy steps. Everything saves by itself on this device.</p>
+<p class="saved" id="status" role="status"></p>
+
+<section>
+<h2>Step 1: Money coming in</h2>
+<label for="income">How much money do I get each month?</label>
+<div class="money"><span>$</span><input id="income" type="number" inputmode="decimal" min="0" placeholder="Type amount here"></div>
+</section>
+
+<section>
+<h2>Step 2: My bills</h2>
+<p class="tick">Tick the box when a bill is paid. Tap an amount to change it.</p>
+<div id="bills"></div>
+<div class="total"><span>All bills together</span><span id="total">$0</span></div>
+<div class="add">
+<input id="newname" type="text" placeholder="Another bill? Type its name here" aria-label="Name of new bill">
+<button id="addbtn" type="button">Add this bill</button>
+</div>
+</section>
+
+<section>
+<h2>Step 3: What is left</h2>
+<div id="big" class="big ok">
+<div class="label" id="label">Money left over</div>
+<div class="num" id="left">$0</div>
+<div class="msg" id="msg"></div>
+</div>
+<div id="bar" class="bar"><div id="fill"></div></div>
+<p class="tick" id="barnote"></p>
+<p class="tick">Still to pay: <b id="topay">$0</b></p>
+</section>
+
+<section class="keep">
+<h2>Keep my numbers safe</h2>
+<p>Your numbers are saved here automatically each time you change something. For extra safety, save a backup file you can open later or on another device.</p>
+<div class="two">
+<button type="button" id="export">Save a backup</button>
+<button type="button" id="importbtn" class="plain">Open a backup</button>
+</div>
+<input type="file" id="importfile" accept=".json,application/json" hidden>
+</section>
+<button class="plain" id="reset" type="button">Start again</button>
+</main>
+<script>
+var DEFAULT=[{n:"Rent",a:2500,p:false},{n:"Phone",a:210,p:false},{n:"Electricity, water and gas",a:500,p:false},{n:"Groceries",a:1000,p:false}];
+var KEY="mumBudget",state={income:"",bills:JSON.parse(JSON.stringify(DEFAULT))},loaded=false;
+try{var s=localStorage.getItem(KEY);if(s){var t=JSON.parse(s);if(t&&Array.isArray(t.bills)){state=t;loaded=true}}}catch(e){}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+function stamp(t){document.getElementById("status").textContent=t}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));stamp("\u2713 Saved on this device")}catch(e){stamp("Could not save. Please use a normal (not private) browser window.")}}
+function fmt(n){var neg=n<0;n=Math.abs(n);return (neg?"-":"")+"$"+n.toLocaleString("en-US",{maximumFractionDigits:2})}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function draw(){
+ var h="";
+ state.bills.forEach(function(b,i){
+  h+='<div class="row'+(b.p?' paid':'')+'"><input type="checkbox" data-p="'+i+'" aria-label="Paid: '+esc(b.n)+'"'+(b.p?' checked':'')+'><div class="name">'+esc(b.n)+'</div><div class="money"><span>$</span><input type="number" inputmode="decimal" min="0" data-a="'+i+'" value="'+b.a+'" aria-label="Amount for '+esc(b.n)+'"></div><button class="x" type="button" data-d="'+i+'">Remove</button></div>';
+ });
+ document.getElementById("bills").innerHTML=h;
+ document.getElementById("income").value=state.income;
+ calc();
+}
+function calc(){
+ var inc=parseFloat(state.income)||0,tot=0,unpaid=0;
+ state.bills.forEach(function(b){var a=parseFloat(b.a)||0;tot+=a;if(!b.p)unpaid+=a});
+ var left=inc-tot;
+ document.getElementById("total").textContent=fmt(tot);
+ document.getElementById("topay").textContent=fmt(unpaid);
+ var big=document.getElementById("big"),bar=document.getElementById("bar");
+ document.getElementById("left").textContent=fmt(left);
+ var pct=inc>0?Math.min(100,Math.round(tot/inc*100)):0;
+ document.getElementById("fill").style.width=pct+"%";
+ if(!inc){big.className="big ok";document.getElementById("label").textContent="Money left over";document.getElementById("msg").textContent="Type your monthly income in Step 1.";bar.className="bar";document.getElementById("barnote").textContent="";return}
+ if(left<0){big.className="big bad";bar.className="bar bad";document.getElementById("label").textContent="Short by";document.getElementById("left").textContent=fmt(-left);document.getElementById("msg").textContent="Bills are more than money coming in.";}
+ else{big.className="big ok";bar.className="bar";document.getElementById("label").textContent="Money left over";document.getElementById("msg").textContent=left>0?"You are on track. Well done!":"Every dollar is spoken for.";}
+ document.getElementById("barnote").textContent="Bills use "+Math.round(tot/inc*100)+"% of my income.";
+}
+document.getElementById("income").addEventListener("input",function(e){state.income=e.target.value;save();calc()});
+document.getElementById("bills").addEventListener("input",function(e){var i=e.target.getAttribute("data-a");if(i!==null){state.bills[i].a=e.target.value;save();calc()}});
+document.getElementById("bills").addEventListener("change",function(e){var i=e.target.getAttribute("data-p");if(i!==null){state.bills[i].p=e.target.checked;save();draw()}});
+document.getElementById("bills").addEventListener("click",function(e){var i=e.target.getAttribute("data-d");if(i!==null&&confirm("Remove "+state.bills[i].n+"?")){state.bills.splice(i,1);save();draw()}});
+document.getElementById("addbtn").addEventListener("click",function(){var el=document.getElementById("newname"),n=el.value.trim();if(!n){el.focus();return}state.bills.push({n:n,a:0,p:false});el.value="";save();draw()});
+document.getElementById("reset").addEventListener("click",function(){if(confirm("Clear everything and start again?")){state={income:"",bills:JSON.parse(JSON.stringify(DEFAULT))};save();draw()}});
+document.getElementById("export").addEventListener("click",function(){
+ var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="my-budget-backup.json";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},1000);stamp("\u2713 Backup file saved to your downloads");
+});
+document.getElementById("importbtn").addEventListener("click",function(){document.getElementById("importfile").click()});
+document.getElementById("importfile").addEventListener("change",function(e){
+ var f=e.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{var t=JSON.parse(r.result);if(!t||!Array.isArray(t.bills))throw 0;state=t;save();draw();stamp("\u2713 Backup opened")}catch(x){stamp("That file is not a budget backup.")}};
+ r.readAsText(f);e.target.value="";
+});
+draw();
+stamp(loaded?"Welcome back! Your saved numbers are loaded.":"Saves automatically on this device.");
+</script>
+</body>
+</html>
